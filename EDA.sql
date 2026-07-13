@@ -1,69 +1,87 @@
+-------------------------------------
+---------------------------------------
+------------ EXPLORATORY DATA ANALYSIS(EDA) - 
+ -- WORLD LAYOFFS DATASET
+ --------------------------------------
+ ----------------------------------------
+ -------- VIEW THE CLEANED DATASET
 SELECT * 
 FROM world_layoffs.layoffs_staging2;
 
+---- FIND THE MAXIMUM NUMBER OF LAYOFFS IN A SINGLE EVENT
 SELECT MAX(total_laid_off)
 FROM world_layoffs.layoffs_staging2;
 
+----- FIND THE MAXIMUM AND MINIMUM LAYOFF PERCENTAGES
 SELECT MAX(percentage_laid_off),  MIN(percentage_laid_off)
 FROM world_layoffs.layoffs_staging2
 WHERE  percentage_laid_off IS NOT NULL;
 
+--- COMPANIES WITH LAID OFF 100% OF THEIR EMPLOYEES
 SELECT *
 FROM world_layoffs.layoffs_staging2
 WHERE  percentage_laid_off = 1;
 
-
+--- COMPANIES WITH 100% LAYOFFS SORTED BY FUNDING RAISED
 SELECT *
 FROM world_layoffs.layoffs_staging2
 WHERE  percentage_laid_off = 1
 ORDER BY funds_raised_millions DESC;
 
-
+--- TOP 5 BIGGEST SINGLE LAYOFF EVENTS 
 SELECT company, total_laid_off
 FROM world_layoffs.layoffs_staging
 ORDER BY 2 DESC
 LIMIT 5;
 
-
+-- TOP 10 COMPANIES BY TOTAL LAYOFFS 
 SELECT company, SUM(total_laid_off)
 FROM world_layoffs.layoffs_staging2
 GROUP BY company
 ORDER BY 2 DESC
 LIMIT 10;
 
-
+-- TOP 10 LOCATIONS BY TOTAL LAYOFFS 
 SELECT location, SUM(total_laid_off)
 FROM world_layoffs.layoffs_staging2
 GROUP BY location
 ORDER BY 2 DESC
 LIMIT 10;
 
-
+-- TOTAL LAYOFFS BY COUNTRY
 SELECT country, SUM(total_laid_off)
 FROM world_layoffs.layoffs_staging2
 GROUP BY country
 ORDER BY 2 DESC;
 
-
+-- TOTAL LAYOFFS BY YEAR
 SELECT YEAR(date), SUM(total_laid_off)
 FROM world_layoffs.layoffs_staging2
 GROUP BY YEAR(date)
 ORDER BY 1 ASC;
 
-
+-- TOTAL LAYOFFS INDUSTRY
 SELECT industry, SUM(total_laid_off)
 FROM world_layoffs.layoffs_staging2
 GROUP BY industry
 ORDER BY 2 DESC;
 
-
-
+--- TOTAL LAYOFFS BY FUNDING STAGE
 SELECT stage, SUM(total_laid_off)
 FROM world_layoffs.layoffs_staging2
 GROUP BY stage
 ORDER BY 2 DESC;
 
+-- Average layoff percentage by industry
+SELECT
+    industry,
+    ROUND(AVG(percentage_laid_off),2) AS avg_layoff_percentage
+FROM world_layoffs.layoffs_staging2
+WHERE percentage_laid_off IS NOT NULL
+GROUP BY industry
+ORDER BY avg_layoff_percentage DESC;
 
+--- TOP 3 COMPANIES WITH THE HIGHEST LAYOFFS EACH YEAR
 WITH Company_Year AS 
 (
   SELECT company, YEAR(date) AS years, SUM(total_laid_off) AS total_laid_off
@@ -80,14 +98,13 @@ WHERE ranking <= 3
 AND years IS NOT NULL
 ORDER BY years ASC, total_laid_off DESC;
 
-
-
+-- MONTHLY LAYOFFS
 SELECT SUBSTRING(date,1,7) as dates, SUM(total_laid_off) AS total_laid_off
 FROM layoffs_staging2
 GROUP BY dates
 ORDER BY dates ASC;
 
-
+--- ROLLING CUMULATIVE LAYOFFS BY MONTH
 WITH DATE_CTE AS 
 (
 SELECT SUBSTRING(date,1,7) as dates, SUM(total_laid_off) AS total_laid_off
